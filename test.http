@@ -1,0 +1,9 @@
+POST http://localhost:3000/api/scenario
+Content-Type: application/json
+
+{
+  "location": "Kamar Kost Lantai 2",
+  "disasterType": "Gempa Bumi Skala 6.0",
+  "currentStep": 1,
+  "userChoice": ""
+}
