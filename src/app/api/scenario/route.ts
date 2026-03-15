@@ -1,60 +1,82 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 
-// Menggunakan cara persis seperti kodemu yang sukses
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Tangkap input dari frontend (Thunder Client)
-    const { location, disasterType, currentStep, userChoice } = await req.json();
+    const { location, disasterType, currentStep, userChoice, previousStoryContext } = await req.json();
 
-    // 2. Susun prompt khusus SkenarioSatuMenit
     const prompt = `
-      Kamu adalah Game Master simulasi kesiapsiagaan bencana.
-      Bencana: ${disasterType}. Lokasi: ${location}. Tahap: ${currentStep}. Pilihan user sebelumnya: ${userChoice || "Awal permainan"}.
+      Kamu adalah Game Master simulasi kesiapsiagaan bencana "Skenario Satu Menit".
+      Kamu harus memberikan narasi yang MENEGANGKAN, DRAMATIS, DAN EDUKATIF tentang situasi bencana.
 
-      Berikan cerita menegangkan 1 paragraf dan 2 pilihan tindakan (A dan B) untuk bertahan hidup.
-      WAJIB BALAS HANYA DENGAN BENTUK JSON VALID, TANPA MARKDOWN \`\`\`json.
-      Struktur JSON yang wajib diikuti:
+      === KONTEKS ===
+      Bencana: ${disasterType}
+      Lokasi pengguna: ${location}
+      Tahap saat ini: ${currentStep} dari 5
+      Cerita Sebelumnya: ${previousStoryContext || "Belum ada cerita sebelumnya."}
+      Pilihan user merespon cerita sebelumnya: ${userChoice || "Ini adalah awal permainan, belum ada pilihan."}
+
+      === INSTRUKSI ===
+      1. Lanjutkan cerita dari "Cerita Sebelumnya" berdasarkan "Pilihan user". Jika ini awal permainan, mulai bencana secara tiba-tiba.
+      2. Buat narasi TEPAT 2-3 kalimat yang HIDUP dan MENEGANGKAN.
+      3. Berikan TEPAT 2 pilihan tindakan lanjutan (A dan B). Satu pilihan harus lebih aman secara ilmiah/BNPB, satu lagi berisiko.
+      4. Pastikan setiap pilihan REALISTIS dan berhubungan langsung dengan situasi di narasi yang baru kamu buat.
+      5. Jika sudah Tahap 5 ATAU jika "Pilihan user" sebelumnya SANGAT FATAL, akhiri permainan (isGameOver: true).
+      6. Saat game over, tentukan apakah pemain SELAMAT (survived: true) atau GAGAL (survived: false).
+      7. Saat game over, berikan survivalTip yang EDUKATIF berdasarkan panduan resmi BNPB/BMKG.
+      7. Buat "imagePrompt", yaitu deskripsi singkat dalam BAHASA INGGRIS (1 kalimat) gaya komik neon cyberpunk tentang adegan yang sedang terjadi untuk di-generate jadi gambar. Contoh: "comic style illustration of a flooded office building, cyberpunk neon lighting, tense atmosphere".
+
+      === FORMAT JAWABAN ===
+      WAJIB jawab HANYA JSON VALID tanpa markdown, tanpa \`\`\`json, tanpa penjelasan lain.
       {
-        "story": "Teks cerita...",
-        "choices": [{"id": "A", "text": "Pilihan A"}, {"id": "B", "text": "Pilihan B"}],
+        "story": "Narasi cerita 2-3 kalimat yang dramatis...",
+        "imagePrompt": "Deskripsi gambar dalam bahasa inggris gaya cyberpunk comic...",
+        "choices": [{"id": "A", "text": "Pilihan A..."}, {"id": "B", "text": "Pilihan B..."}],
         "isGameOver": false,
-        "survivalTip": "Isi evaluasi jika isGameOver true, kosong jika false"
+        "survived": false,
+        "survivalTip": "Kosongkan jika isGameOver false. Jika true, berikan tips keselamatan berdasarkan panduan resmi."
       }
-    Jika sudah mencapai Tahap 5 atau jika user melakukan tindakan yang sangat fatal/sangat benar,
-  akhiri simulasi dengan menset isGameOver menjadi true dan berikan survivalTip yang edukatif.
-`;
 
-    // 3. Panggil AI menggunakan model yang terbukti sukses di akunmu
+      Jika isGameOver true, choices harus berupa array kosong [].
+    `;
+
     const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: "gemini-2.5-flash",
       contents: prompt,
     });
 
-    // 4. Handle jika AI gagal membalas (Sesuai kode FreeCodeCamp)
     if (!response.text) {
       return NextResponse.json(
-        { message: "Encountered an error generating the scenario.", success: false },
-        { status: 400 },
+        { message: "AI gagal menghasilkan skenario.", success: false },
+        { status: 400 }
       );
     }
 
-    // 5. Bersihkan balasan AI dan ubah jadi JSON Object
-    const cleanJsonString = response.text
-      .replace(/```json/gi, "")
-      .replace(/```/g, "")
-      .trim();
+    // Ekstrak JSON dengan Regex yang lebih kuat
+    let cleanJsonString = response.text;
+    const jsonMatch = cleanJsonString.match(/```json\n([\s\S]*?)\n```/);
+    if (jsonMatch) {
+      cleanJsonString = jsonMatch[1];
+    } else {
+      // Fallback jika tidak ada markdown block
+      cleanJsonString = cleanJsonString.replace(/```json/gi, "").replace(/```/g, "").trim();
+    }
     const scenarioData = JSON.parse(cleanJsonString);
 
-    // 6. Kembalikan respons sukses ke pengguna
     return NextResponse.json({ data: scenarioData, success: true }, { status: 200 });
   } catch (error: any) {
     console.error("=== ERROR API ===", error);
+
+    let userMessage = "Error generating scenario.";
+    if (error.message?.includes("429") || error.message?.includes("RESOURCE_EXHAUSTED")) {
+      userMessage = "Limit API Gemini AI telah habis (Quota Exceeded). Silakan coba beberapa saat lagi atau perbarui API Key.";
+    }
+
     return NextResponse.json(
-      { message: "Error generating scenario.", error_detail: error.message, success: false },
-      { status: 500 },
+      { message: userMessage, error_detail: error.message, success: false },
+      { status: 500 }
     );
   }
 }
