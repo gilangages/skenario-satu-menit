@@ -40,7 +40,7 @@ Ikuti langkah-langkah di bawah ini untuk menjalankan aplikasi di mesin lokalmu:
 
 1. **Clone repository ini:**
    ```bash
-   git clone <URL_REPO_GITHUB_KAMU>
+   git clone https://github.com/gilangages/skenario-satu-menit.git
    cd skenario-satu-menit
    ```
 
