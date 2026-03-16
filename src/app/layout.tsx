@@ -35,6 +35,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "id_ID",
   },
+  other: {
+    "dicoding:email": "gilangabdian21@gmail.com",
+  },
 };
 
 export default function RootLayout({
