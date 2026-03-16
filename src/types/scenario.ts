@@ -6,16 +6,18 @@ export interface ScenarioPayload {
   disasterType: string;
   currentStep: number;
   userChoice?: string;
+  previousStoryContext?: string;
 }
 
 // Tipe data struktur balasan JSON dari AI
 export interface AIStoryData {
   story: string;
   choices: {
-    id: "A" | "B"; // Kita batasi hanya bisa 'A' atau 'B' biar lebih aman
+    id: "A" | "B";
     text: string;
   }[];
   isGameOver: boolean;
+  survived?: boolean;
   survivalTip: string;
 }
 

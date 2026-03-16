@@ -15,3 +15,16 @@ export const alertError = async (message: string) => {
     text: message,
   });
 };
+
+export const alertConfirm = async (message: string) => {
+  const result = await Swal.fire({
+    icon: "question",
+    title: "Konfirmasi",
+    text: message,
+    showCancelButton: true,
+    confirmButtonText: "Ya",
+    cancelButtonText: "Tidak",
+  });
+
+  return result.isConfirmed;
+};
