@@ -7,7 +7,6 @@ interface StoryDisplayProps {
   story: string;
   currentStep: number;
   totalSteps?: number;
-  imagePrompt?: string;
   onTimeUp?: () => void;
 }
 
@@ -15,7 +14,6 @@ export default function StoryDisplay({
   story,
   currentStep,
   totalSteps = 5,
-  imagePrompt,
   onTimeUp,
 }: StoryDisplayProps) {
   const [displayedText, setDisplayedText] = useState("");
@@ -51,13 +49,6 @@ export default function StoryDisplay({
     }, 1000);
     return () => clearInterval(timer);
   }, [timeLeft, onTimeUp]);
-
-  // Image URL constructed from the prompt
-  const imageUrl = imagePrompt
-    ? `https://image.pollinations.ai/prompt/${encodeURIComponent(
-        imagePrompt
-      )}?width=800&height=400&nologo=true`
-    : null;
 
   return (
     <motion.div

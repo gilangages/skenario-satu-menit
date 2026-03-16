@@ -1,17 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  // Watch for route changes to handle cross-page hash navigation reliably
+  useEffect(() => {
+    if (pathname === "/" && window.location.hash) {
+      setTimeout(() => {
+        const id = window.location.hash.replace("#", "");
+        const elem = document.getElementById(id);
+        if (elem) {
+          elem.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 800); // 800ms gives Framer Motion page transitions time to settle
+    }
+  }, [pathname]);
 
   const navLinks = [
-    { href: "/", label: "Simulasi" },
+    { href: "/#simulasi", label: "Simulasi" },
     { href: "/#gempa", label: "Gempa Terkini" },
     { href: "/about", label: "Tentang" },
   ];
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (pathname === "/" && href.startsWith("/#")) {
+      e.preventDefault();
+      const targetId = href.replace("/#", "");
+      const elem = document.getElementById(targetId);
+      if (elem) {
+        elem.scrollIntoView({ behavior: "smooth" });
+      }
+    } else if (pathname !== "/" && href.startsWith("/#")) {
+      // Let Next.js Link handle the raw route navigation.
+      // The new useEffect at the top will intercept the load and smooth scroll.
+      setTimeout(() => { setIsOpen(false); }, 100);
+      return;
+    }
+    setIsOpen(false);
+  };
 
   return (
     <motion.nav
@@ -42,6 +75,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={(e) => handleNavClick(e, link.href)}
                 className="relative px-4 py-2 text-sm font-medium text-muted hover:text-white transition-colors duration-300 group"
               >
                 {link.label}
@@ -92,7 +126,7 @@ export default function Navbar() {
                 >
                   <Link
                     href={link.href}
-                    onClick={() => setIsOpen(false)}
+                    onClick={(e) => handleNavClick(e, link.href)}
                     className="block px-4 py-3 text-sm font-medium text-muted hover:text-white hover:bg-white/5 rounded-lg transition-all"
                   >
                     {link.label}

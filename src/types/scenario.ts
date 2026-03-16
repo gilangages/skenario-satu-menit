@@ -19,7 +19,6 @@ export interface AIStoryData {
   isGameOver: boolean;
   survived?: boolean;
   survivalTip: string;
-  imagePrompt?: string; // Prompt for generating comic-style image
 }
 
 // Tipe data final balasan API (menggabungkan status success dan data AI)

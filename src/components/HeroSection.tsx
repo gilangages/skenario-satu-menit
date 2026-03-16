@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import AnimatedCounter from "./AnimatedCounter";
 
 export default function HeroSection() {
   const disasters = ["🌊", "🔥", "🌋", "💨", "⛈️", "🏔️"];
@@ -103,18 +104,27 @@ export default function HeroSection() {
           transition={{ duration: 0.7, delay: 0.9 }}
           className="mt-14 flex flex-wrap items-center justify-center gap-6 sm:gap-10"
         >
-          {[
-            { value: "43.5%", label: "Skor Kerentanan" },
-            { value: "#2", label: "Negara Paling Rawan" },
-            { value: "AI", label: "Powered By Gemini" },
-          ].map((stat, i) => (
-            <div key={i} className="text-center">
-              <div className="text-xl sm:text-2xl font-bold font-[var(--font-heading)] text-white">
-                {stat.value}
-              </div>
-              <div className="text-xs text-muted mt-1">{stat.label}</div>
+          {/* Skor Kerentanan */}
+          <div className="text-center">
+            <div className="text-xl sm:text-2xl font-bold font-[var(--font-heading)] text-white">
+              <AnimatedCounter value={43} decimals={1} suffix="%" duration={2.5} />
             </div>
-          ))}
+            <div className="text-xs text-muted mt-1">Skor Kerentanan</div>
+          </div>
+          {/* Negara Paling Rawan */}
+          <div className="text-center">
+            <div className="text-xl sm:text-2xl font-bold font-[var(--font-heading)] text-white">
+              <AnimatedCounter value={2} prefix="#" duration={2} />
+            </div>
+            <div className="text-xs text-muted mt-1">Negara Paling Rawan</div>
+          </div>
+          {/* AI Banner */}
+          <div className="text-center">
+            <div className="text-xl sm:text-2xl font-bold font-[var(--font-heading)] text-white">
+              AI
+            </div>
+            <div className="text-xs text-muted mt-1">Powered By Gemini</div>
+          </div>
         </motion.div>
       </div>
 

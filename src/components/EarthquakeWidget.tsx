@@ -137,7 +137,7 @@ export default function EarthquakeWidget() {
         </div>
 
         <p className="text-center text-xs text-white/60 mt-4">
-          Sumber: data.bmkg.go.id • Auto-refresh setiap 5 menit
+          Sumber: data.bmkg.go.id
         </p>
       </div>
     </motion.section>

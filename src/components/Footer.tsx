@@ -2,8 +2,18 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function Footer() {
+  const pathname = usePathname();
+
+  const handleAboutClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (pathname === "/about") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   return (
     <motion.footer
       initial={{ opacity: 0 }}
@@ -29,24 +39,14 @@ export default function Footer() {
           kesiapan masyarakat Indonesia menghadapi bencana alam.
         </p>
 
-        {/* Tech Stack Badges */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {["Next.js", "Gemini AI", "Tailwind CSS", "Framer Motion", "BMKG API"].map((tech) => (
-            <span
-              key={tech}
-              className="px-3 py-1 rounded-full bg-white/5 border border-border text-xs text-muted"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
+
 
         {/* Links */}
         <div className="flex items-center justify-center gap-6 text-xs text-muted">
           <Link href="/#simulasi" className="hover:text-white transition-colors">
             Simulasi
           </Link>
-          <Link href="/about" className="hover:text-white transition-colors">
+          <Link href="/about" onClick={handleAboutClick} className="hover:text-white transition-colors">
             Tentang
           </Link>
           <a

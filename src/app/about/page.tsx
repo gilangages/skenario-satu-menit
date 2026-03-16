@@ -4,35 +4,41 @@ import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ParticleBackground from "@/components/ParticleBackground";
+import AnimatedCounter from "@/components/AnimatedCounter";
+import {
+  Bot, Globe2, BookOpenCheck, Gamepad2, Target,
+  MapPin, BrainCircuit, MousePointerClick, RefreshCcw, ShieldCheck,
+  Code2, Brain, Palette, Sparkles, Radio
+} from "lucide-react";
 
 const features = [
   {
-    icon: "🤖",
-    title: "AI-Powered Scenarios",
-    desc: "Simulasi berbasis Gemini AI yang menghasilkan skenario unik setiap kali dimainkan.",
+    icon: <Bot className="w-8 h-8 text-danger" />,
+    title: "Dynamic AI Engine",
+    desc: "Simulasi interaktif berbasis Gemini AI dengan mekanik Foreshock otomatis untuk sensasi nyata.",
   },
   {
-    icon: "🌍",
-    title: "Data Real-Time BMKG",
-    desc: "Integrasi langsung dengan data gempa terbaru dari BMKG untuk informasi terkini.",
+    icon: <Globe2 className="w-8 h-8 text-warning" />,
+    title: "Live Sinkronisasi BMKG",
+    desc: "Auto-fill target simulasi dengan gempa sungguhan (real-time) yang baru saja terjadi di Indonesia.",
   },
   {
-    icon: "📚",
-    title: "Edukatif & Berbasis BNPB",
-    desc: "Tips keselamatan berdasarkan panduan resmi BNPB/BMKG untuk kesiapsiagaan nyata.",
+    icon: <Target className="w-8 h-8 text-info" />,
+    title: "Global Stats & Histori",
+    desc: "Pantau rasio keselamatan (survivability rate) dan kelola riwayat simulasi dari local storage.",
   },
   {
-    icon: "🎮",
-    title: "Interaktif & Menarik",
-    desc: "Format choose-your-adventure yang membuat belajar kesiapsiagaan bencana jadi menyenangkan.",
+    icon: <ShieldCheck className="w-8 h-8 text-safe" />,
+    title: "Edukasi Taktis BNPB",
+    desc: "Dapatkan tips darurat resmi kurikulum BNPB/BMKG di akhir setiap hasil keputusanmu.",
   },
 ];
 
 const stats = [
-  { value: "43.5%", label: "Skor Kerentanan Indonesia" },
-  { value: "#2", label: "Peringkat Rawan Bencana Dunia" },
-  { value: "5,000+", label: "Bencana per Tahun" },
-  { value: "260 Juta", label: "Penduduk Terpapar Risiko" },
+  { num: 43, decimals: 1, suffix: "%", label: "Skor Kerentanan Indonesia" },
+  { num: 2, prefix: "#", label: "Peringkat Rawan Bencana Dunia" },
+  { num: 5000, suffix: "+", label: "Bencana per Tahun" },
+  { num: 260, suffix: " Juta", label: "Penduduk Terpapar Risiko" },
 ];
 
 export default function About() {
@@ -76,7 +82,7 @@ export default function About() {
               <div className="gradient-border">
                 <div className="glass rounded-2xl p-6 sm:p-8">
                   <h2 className="font-[var(--font-heading)] text-lg font-bold text-white mb-4 flex items-center gap-2">
-                    <span>🎯</span> Misi Kami
+                    <Target className="w-5 h-5 text-danger" /> Misi Kami
                   </h2>
                   <p className="text-foreground/80 leading-relaxed text-sm sm:text-base">
                     Indonesia menduduki peringkat kedua negara paling rawan terhadap bencana alam di dunia.
@@ -111,7 +117,7 @@ export default function About() {
                     className="glass rounded-xl p-4 text-center"
                   >
                     <div className="font-[var(--font-heading)] text-xl sm:text-2xl font-bold text-danger mb-1">
-                      {stat.value}
+                      <AnimatedCounter value={stat.num} decimals={stat.decimals} prefix={stat.prefix} suffix={stat.suffix} duration={2} />
                     </div>
                     <div className="text-xs text-muted">{stat.label}</div>
                   </motion.div>
@@ -130,7 +136,7 @@ export default function About() {
               <h2 className="font-[var(--font-heading)] text-lg font-bold text-white mb-6 text-center">
                 Fitur Utama
               </h2>
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {features.map((f, i) => (
                   <motion.div
                     key={i}
@@ -138,11 +144,14 @@ export default function About() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.1 }}
-                    className="glass rounded-xl p-5 hover:bg-white/5 transition-colors"
+                    className="group relative overflow-hidden glass rounded-2xl p-6 hover:bg-white/5 transition-all outline outline-1 outline-white/5 hover:outline-danger/30"
                   >
-                    <span className="text-2xl mb-3 block">{f.icon}</span>
-                    <h3 className="font-semibold text-white text-sm mb-2">{f.title}</h3>
-                    <p className="text-xs text-muted leading-relaxed">{f.desc}</p>
+                    <div className="absolute -right-6 -top-6 opacity-5 group-hover:scale-110 group-hover:opacity-10 transition-all duration-500 [&>svg]:w-32 [&>svg]:h-32">
+                      {f.icon}
+                    </div>
+                    <div className="mb-4">{f.icon}</div>
+                    <h3 className="font-bold text-white text-base mb-2">{f.title}</h3>
+                    <p className="text-sm text-muted leading-relaxed">{f.desc}</p>
                   </motion.div>
                 ))}
               </div>
@@ -159,26 +168,35 @@ export default function About() {
               <h2 className="font-[var(--font-heading)] text-lg font-bold text-white mb-6 text-center">
                 Cara Bermain
               </h2>
-              <div className="space-y-4">
+              <div className="relative border-l-2 border-white/10 ml-4 md:ml-0 md:border-l-0 space-y-8 md:space-y-0 md:grid md:grid-cols-5 md:gap-4 md:pt-8 mt-10">
+                {/* Horizontal line for desktop */}
+                <div className="hidden md:block absolute top-[44px] left-[10%] right-[10%] h-[2px] bg-gradient-to-r from-danger/0 via-danger/20 to-warning/0" />
+
                 {[
-                  { step: "01", text: "Masukkan lokasi kamu dan pilih jenis bencana yang ingin disimulasikan" },
-                  { step: "02", text: "AI Gemini akan membuat skenario bencana yang dramatis dan realistis" },
-                  { step: "03", text: "Pilih tindakan A atau B untuk menentukan langkah penyelamatanmu" },
-                  { step: "04", text: "Cerita berlanjut berdasarkan pilihanmu — setiap keputusan menentukan" },
-                  { step: "05", text: "Dapatkan evaluasi & tips keselamatan berdasarkan panduan resmi BNPB" },
+                  { icon: <MapPin />, title: "Lokasi", text: "Pilih lokasi kamu dan jenis bencana" },
+                  { icon: <BrainCircuit />, title: "AI Skenario", text: "Skenario dramatis dibuat secara instan" },
+                  { icon: <MousePointerClick />, title: "Tindakan", text: "Pilih aksi darurat A atau B" },
+                  { icon: <RefreshCcw />, title: "Hasil Akhir", text: "Setiap keputusan punya konsekuensi" },
+                  { icon: <ShieldCheck />, title: "Evaluasi", text: "Baca tips keselamatan resmi BNPB" },
                 ].map((item, i) => (
                   <motion.div
                     key={i}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: i * 0.1 }}
-                    className="flex items-start gap-4 glass rounded-xl p-4"
+                    transition={{ delay: i * 0.15 }}
+                    className="relative pl-8 md:pl-0 md:text-center group"
                   >
-                    <span className="shrink-0 w-10 h-10 rounded-lg bg-danger/10 flex items-center justify-center font-[var(--font-heading)] text-sm font-bold text-danger">
-                      {item.step}
-                    </span>
-                    <p className="text-sm text-foreground/80 pt-2">{item.text}</p>
+                    {/* Timeline Node */}
+                    <div className="absolute left-[-33px] top-1 md:relative md:left-0 md:top-0 md:mx-auto md:mb-4 w-12 h-12 rounded-xl bg-background border border-danger/30 flex items-center justify-center text-danger shadow-[0_0_15px_rgba(255,45,85,0.2)] group-hover:bg-danger/10 group-hover:scale-110 transition-all z-10">
+                      <div className="w-5 h-5 [&>svg]:w-full [&>svg]:h-full">{item.icon}</div>
+                    </div>
+                    {/* Content */}
+                    <div className="glass p-4 rounded-xl border border-white/5 hover:border-danger/30 transition-colors h-full">
+                       <div className="text-xs font-[var(--font-heading)] font-bold text-danger mb-1">TAHAP 0{i+1}</div>
+                       <h4 className="text-sm font-bold w-full text-white mb-2">{item.title}</h4>
+                       <p className="text-xs text-muted leading-relaxed">{item.text}</p>
+                    </div>
                   </motion.div>
                 ))}
               </div>
@@ -192,24 +210,58 @@ export default function About() {
               transition={{ duration: 0.6 }}
               className="mb-16"
             >
-              <h2 className="font-[var(--font-heading)] text-lg font-bold text-white mb-6 text-center">
+              <h2 className="font-[var(--font-heading)] text-lg font-bold text-white mt-32 mb-6 text-center">
                 Tech Stack
               </h2>
-              <div className="glass rounded-xl p-6">
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {[
-                    { name: "Next.js 16", desc: "React Framework" },
-                    { name: "Gemini AI", desc: "Google AI Model" },
-                    { name: "Tailwind CSS v4", desc: "Utility-First CSS" },
-                    { name: "Framer Motion", desc: "Animations" },
-                    { name: "Pollinations AI", desc: "Image Generation" },
-                    { name: "BMKG API", desc: "Real-Time Data" },
-                  ].map((tech, i) => (
-                    <div key={i} className="text-center p-3 rounded-lg bg-white/5">
-                      <div className="text-sm font-semibold text-white">{tech.name}</div>
-                      <div className="text-xs text-muted mt-0.5">{tech.desc}</div>
-                    </div>
-                  ))}
+              <div className="glass rounded-xl p-6 overflow-hidden relative">
+                {/* Left/Right Gradient Fades */}
+                <div className="absolute top-0 bottom-0 left-0 w-8 bg-gradient-to-r from-[#1a1a2e] to-transparent z-10 pointer-events-none rounded-l-xl" />
+                <div className="absolute top-0 bottom-0 right-0 w-8 bg-gradient-to-l from-[#1a1a2e] to-transparent z-10 pointer-events-none rounded-r-xl" />
+
+                <div className="flex relative">
+                  <style>{`
+                    @keyframes marqueeLoop {
+                      0% { transform: translateX(0%); }
+                      100% { transform: translateX(-50%); }
+                    }
+                    .animate-marquee {
+                      animation: marqueeLoop 15s linear infinite;
+                      will-change: transform;
+                    }
+                    .animate-marquee:hover {
+                      animation-play-state: paused;
+                    }
+                  `}</style>
+                  <div className="flex shrink-0 gap-4 animate-marquee">
+                    {[
+                      { icon: <Code2 />, name: "Next.js 16", desc: "React Framework" },
+                      { icon: <Brain />, name: "Gemini AI", desc: "Google AI Model" },
+                      { icon: <Palette />, name: "Tailwind CSS v4", desc: "Utility-First CSS" },
+                      { icon: <Sparkles />, name: "Framer Motion", desc: "Animations" },
+                      { icon: <Radio />, name: "BMKG API", desc: "Real-Time Data" },
+                      // Duplicate for seamless loop
+                      { icon: <Code2 />, name: "Next.js 16", desc: "React Framework" },
+                      { icon: <Brain />, name: "Gemini AI", desc: "Google AI Model" },
+                      { icon: <Palette />, name: "Tailwind CSS v4", desc: "Utility-First CSS" },
+                      { icon: <Sparkles />, name: "Framer Motion", desc: "Animations" },
+                      { icon: <Radio />, name: "BMKG API", desc: "Real-Time Data" },
+                    ].map((tech, i) => (
+                      <div
+                        key={i}
+                        className="w-[200px] shrink-0 flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10"
+                      >
+                        <div className="text-2xl">{tech.icon}</div>
+                        <div>
+                          <div className="text-sm font-semibold text-white">
+                            {tech.name}
+                          </div>
+                          <div className="text-xs text-muted mt-0.5">
+                            {tech.desc}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </motion.section>

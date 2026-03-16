@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
+import { Radio } from "lucide-react";
 import { ScenarioPayload } from "@/types/scenario";
 
 interface DisasterFormProps {
@@ -19,6 +21,28 @@ const presetDisasters = [
 ];
 
 export default function DisasterForm({ payload, setPayload, onSubmit }: DisasterFormProps) {
+  const [isLoadingBMKG, setIsLoadingBMKG] = useState(false);
+
+  const handleUseLiveBMKG = async () => {
+    setIsLoadingBMKG(true);
+    try {
+      const res = await fetch("https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json");
+      const data = await res.json();
+      const gempa = data?.Infogempa?.gempa;
+      if (gempa) {
+        setPayload({
+          ...payload,
+          location: gempa.Wilayah,
+          disasterType: `Gempa Bumi Magnitudo ${gempa.Magnitude}`,
+        });
+      }
+    } catch (error) {
+      console.error("Gagal mengambil data BMKG:", error);
+    } finally {
+      setIsLoadingBMKG(false);
+    }
+  };
+
   return (
     <motion.section
       id="simulasi"
@@ -45,8 +69,28 @@ export default function DisasterForm({ payload, setPayload, onSubmit }: Disaster
         </div>
 
         {/* Form Card */}
-        <div className="gradient-border">
+        <div className="gradient-border relative z-20">
           <form onSubmit={onSubmit} className="glass rounded-2xl p-6 sm:p-8 space-y-6">
+            
+            {/* Live Data BMKG Button */}
+            <div className="bg-info/10 border border-info/30 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="text-sm text-info/90 text-center sm:text-left">
+                <span className="font-bold flex items-center justify-center sm:justify-start gap-1.5 mb-1">
+                  📡 Sinkronisasi Data Satelit BMKG
+                </span>
+                Tantang dirimu dengan skenario gempa sungguhan yang baru saja terjadi di Indonesia.
+              </div>
+              <button
+                type="button"
+                onClick={handleUseLiveBMKG}
+                disabled={isLoadingBMKG}
+                className="shrink-0 w-full sm:w-auto px-5 py-3 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-info to-blue-600 text-white font-bold text-xs sm:text-sm shadow-[0_4px_15px_rgba(56,189,248,0.4)] hover:shadow-[0_6px_25px_rgba(56,189,248,0.6)] hover:scale-[1.02] active:scale-95 border border-white/20 transition-all uppercase tracking-wider disabled:opacity-50 disabled:hover:scale-100"
+              >
+                <Radio className={`w-4 h-4 ${isLoadingBMKG ? "animate-ping" : "animate-pulse"}`} />
+                {isLoadingBMKG ? "MENGAMBIL DATA..." : "GUNAKAN DATA BMKG"}
+              </button>
+            </div>
+
             {/* Location */}
             <div className="space-y-2">
               <label className="flex items-center gap-2 text-sm font-semibold text-white">

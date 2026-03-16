@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 
+export const dynamic = 'force-dynamic'; // Prevent aggressive static caching
+
 export async function GET() {
   try {
     const res = await fetch(
       "https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json",
-      {
-        next: { revalidate: 300 }, // Cache for 5 minutes
-      }
+      { cache: "no-store" } // Always fetch fresh data
     );
 
     if (!res.ok) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { Share2 } from "lucide-react";
 
 interface GameOverPanelProps {
   survived?: boolean;
@@ -9,6 +10,27 @@ interface GameOverPanelProps {
 }
 
 export default function GameOverPanel({ survived = false, survivalTip, onRestart }: GameOverPanelProps) {
+  const handleShare = async () => {
+    const shareText = survived 
+      ? "Saya berhasil SELAMAT dari simulasi bencana di Skenario Satu Menit! Bisakah kamu bertahan hidup sepertiku? 🚨 #SkenarioSatuMenit #KesiapsiagaanBencana"
+      : "Saya GAGAL bertahan hidup di simulasi bencana Skenario Satu Menit... Ternyata mengambil keputusan darurat itu sangat sulit! Coba mainkan! 🚨 #SkenarioSatuMenit";
+      
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Skenario Satu Menit - Hasil Simulasi",
+          text: shareText,
+          url: window.location.href,
+        });
+      } catch (err) {
+        console.log("Error sharing:", err);
+      }
+    } else {
+      navigator.clipboard.writeText(shareText + " " + window.location.href);
+      alert("Teks berhasil disalin ke clipboard!");
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.9 }}
@@ -72,6 +94,14 @@ export default function GameOverPanel({ survived = false, survivalTip, onRestart
         transition={{ delay: 0.6 }}
         className="flex flex-col sm:flex-row gap-3"
       >
+        <motion.button
+          onClick={handleShare}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          className="flex-1 py-3.5 rounded-xl border border-white/20 glass hover:bg-white/10 text-white font-bold text-sm tracking-wide cursor-pointer flex items-center justify-center gap-2"
+        >
+          <Share2 className="w-4 h-4" /> Bagikan Hasil
+        </motion.button>
         <motion.button
           onClick={onRestart}
           whileHover={{ scale: 1.02, boxShadow: "0 0 25px rgba(255,45,85,0.3)" }}
